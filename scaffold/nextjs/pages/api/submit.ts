@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createClient } from '@supabase/supabase-js'
+import { anonymizeStorageFile } from '../../lib/anonymize'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY as string
@@ -34,6 +35,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       size: null,
       is_anonymized: false
     }])
+
+    // Trigger anonymization asynchronously — fire-and-forget
+    anonymizeStorageFile(storage_path).then(result => {
+      console.log('Anonymization complete', result)
+    }).catch(err => {
+      console.error('Anonymization failed', err)
+      // In production, push to a retry queue or record failure in audit_logs
+    })
 
     return res.status(201).json({ id: submission.id })
   } catch (err: any) {
