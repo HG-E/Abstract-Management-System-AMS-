@@ -1,0 +1,20 @@
+{
+  "name": "ams-worker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "ts-node src/worker.ts",
+    "build": "tsc",
+    "prod": "node dist/worker.js"
+  },
+  "dependencies": {
+    "bullmq": "^1.82.0",
+    "ioredis": "^5.0.0",
+    "@supabase/supabase-js": "^2.0.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "ts-node": "^10.0.0",
+    "typescript": "^4.9.0"
+  }
+}

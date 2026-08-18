@@ -1,10 +1,15 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createClient } from '@supabase/supabase-js'
-import { anonymizeStorageFile } from '../../lib/anonymize'
+import { Queue } from 'bullmq'
+import IORedis from 'ioredis'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY as string
 const supabaseServer = createClient(supabaseUrl, serviceRoleKey)
+
+// Lightweight producer for BullMQ
+const connection = new IORedis(process.env.REDIS_URL || 'redis://localhost:6379')
+const anonymizeProducer = new Queue('anonymize', { connection })
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -36,12 +41,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       is_anonymized: false
     }])
 
-    // Trigger anonymization asynchronously — fire-and-forget
-    anonymizeStorageFile(storage_path).then(result => {
-      console.log('Anonymization complete', result)
-    }).catch(err => {
-      console.error('Anonymization failed', err)
-      // In production, push to a retry queue or record failure in audit_logs
+    // Enqueue anonymization job with retries/backoff
+    await anonymizeProducer.add('anonymize-job', {
+      submission_id: submission.id,
+      storage_path,
+      enqueued_by: (req.headers['x-user-id'] as string) || null
+    }, {
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 60000 }
     })
 
     return res.status(201).json({ id: submission.id })
