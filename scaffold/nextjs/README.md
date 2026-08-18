@@ -1,39 +1,28 @@
-# Technical MVP start — Next.js (TypeScript) + Supabase quickstart
+# AMS Next.js scaffold
 
-This folder contains a short roadmap and recommended first steps to start implementation of the AMS MVP using the free-tier Supabase + Next.js stack (TypeScript).
+This scaffold provides a minimal Next.js + Supabase example implementing basic auth, organization/CFP creation, and a submission form that uploads files to Supabase Storage and persists records to the database using a server-side API route.
 
-Why this stack
-- Supabase provides Postgres DB, Auth, Storage and edge functions on a generous free tier — fast to bootstrap with minimal infra.
-- Next.js (TypeScript) on Vercel is great for building both the public landing pages and serverless API routes that call Supabase.
+How to run locally
+1. Install dependencies
+   cd scaffold/nextjs
+   npm install
 
-What I added in the repository
-- SQL migration: `sql/migrations/001_init.sql` — initial DB schema for AMS.
-- Documentation: competitor matrix & positioning copy.
+2. Create a Supabase project (https://app.supabase.com) and run the SQL migration in `sql/migrations/001_init.sql` (or use `supabase db push` if using the CLI).
 
-Next development tasks (in order)
-1. Create a Supabase project (free tier) and add the SQL migration (see below).
-2. Create a Next.js TypeScript app and install the Supabase client.
-3. Implement Supabase Auth (email sign-up + magic links / password) and a basic organization onboarding flow.
-4. Implement the submission form UI and file upload to Supabase Storage.
-5. Add background function / edge function to create anonymized PDF copy on upload.
-6. Implement reviewer assignment endpoints and review submission flows.
+3. Create a storage bucket called `submissions` in Supabase Storage.
 
-Supabase SQL migration (apply using `supabase db push` or run in Supabase SQL editor)
-- Location: `sql/migrations/001_init.sql`
+4. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and keys. Make sure SUPABASE_SERVICE_ROLE_KEY is kept secret and only used on the server.
 
-Quick local dev notes for Next.js
-1. Create Next.js app (TypeScript):
-   npx create-next-app@latest --ts ams-front
-2. Install Supabase client:
-   npm install @supabase/supabase-js
-3. Environment variables (in .env.local):
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=
-   SUPABASE_SERVICE_ROLE_KEY= (use only server-side)
-4. Basic auth flow: use Supabase Auth on the client for sign-in/sign-up and server-side checks for role-based API routes.
+5. Run the dev server
+   npm run dev
 
-If you want, I will now:
-- Push a Next.js TypeScript scaffold into this repo with a simple auth flow and a submission page wired to Supabase (I will create a separate branch and open a PR).
-- Or I can scaffold a Python/FastAPI backend instead (also using Supabase for DB/storage).
+6. Open http://localhost:3000
 
-Tell me whether to proceed with the Next.js scaffold (I will create a new branch `feature/nextjs-scaffold` and push code). If yes, I'll start by creating the project files and a minimal example form that uploads metadata and files to Supabase Storage.
+Notes and next steps
+- This is a minimal scaffold for fast prototyping. For production you must add:
+  - Validation, RBAC checks, and server-side ownership checks
+  - Malware scanning on file uploads
+  - PDF anonymization worker (Edge Function or background worker)
+  - Better UX and client-side routing
+  - SSO / ORCID integrations
+

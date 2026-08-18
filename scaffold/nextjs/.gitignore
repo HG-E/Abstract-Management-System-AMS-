@@ -1,0 +1,5 @@
+# .gitignore for scaffold
+
+node_modules
+.env.local
+.next
